@@ -15,7 +15,7 @@ namespace Singularity
 {
 	struct ViewerOptions
 	{
-		std::string windowTitle = "Singularity";
+		std::string windowTitle = "Singularity " SINGULARITY_VERSION;
 		int width = 1280;
 		int height = 720;
 		std::string modelPath;

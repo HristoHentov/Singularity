@@ -7,6 +7,12 @@ namespace Singularity
 	static const float kOrbitDegreesPerPixel = 0.4f;
 	static const float kZoomStepPerWheelNotch = 0.9f;
 
+	static std::string FileName(const std::string& path)
+	{
+		size_t slash = path.find_last_of("/\\");
+		return slash == std::string::npos ? path : path.substr(slash + 1);
+	}
+
 	Singularity::Singularity(const ViewerOptions& options)
 	{
 		_window = std::make_unique<Window>(options.width, options.height, options.windowTitle);
@@ -24,7 +30,7 @@ namespace Singularity
 		_scene.modelPath = path;
 		_scene.vertexCount = _mesh->GetVertexCount();
 		_scene.triangleCount = _mesh->GetTriangleCount();
-		_scene.status = "Loaded " + path;
+		_scene.status = "Loaded " + FileName(path);
 		_scene.statusIsError = false;
 
 		if (!data.hasTexCoords && _settings.mode == ShadingMode::Textured)
@@ -70,7 +76,7 @@ namespace Singularity
 		}
 		_texture = std::move(texture);
 		_scene.texturePath = path;
-		_scene.status = "Loaded " + path;
+		_scene.status = "Loaded " + FileName(path);
 		_scene.statusIsError = false;
 		_settings.mode = ShadingMode::Textured;
 	}
