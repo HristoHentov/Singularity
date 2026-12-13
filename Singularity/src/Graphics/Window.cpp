@@ -34,7 +34,6 @@ namespace Singularity
 		if (status != GLEW_OK)
 			throw std::runtime_error("Failed to initialize GLEW");
 
-		// Use the drawable size, which differs from the window size on high-DPI displays.
 		SDL_GL_GetDrawableSize(_window, &_width, &_height);
 		glViewport(0, 0, _width, _height);
 

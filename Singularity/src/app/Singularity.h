@@ -17,7 +17,7 @@ namespace Singularity
 		int height = 720;
 		std::string modelPath;
 		std::string texturePath;
-		std::string resourceDir; // folder holding the bundled shaders, models and textures
+		std::string resourceDir;
 	};
 
 	class Singularity

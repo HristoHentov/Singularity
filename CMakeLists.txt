@@ -10,10 +10,6 @@ option(SINGULARITY_USE_SYSTEM_DEPS "Use SDL2 and GLEW installed on the system wh
 
 include(FetchContent)
 
-# ---------------------------------------------------------------------------
-# Dependencies: SDL2 (window, input, GL context) and GLEW (GL function loader).
-# Uses installed packages when available, otherwise builds them from source.
-# ---------------------------------------------------------------------------
 find_package(OpenGL REQUIRED)
 
 if(SINGULARITY_USE_SYSTEM_DEPS)
@@ -45,12 +41,8 @@ if(NOT TARGET GLEW::GLEW)
     add_library(GLEW::GLEW ALIAS libglew_static)
 endif()
 
-# ---------------------------------------------------------------------------
-# Application
-# ---------------------------------------------------------------------------
 set(APP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Singularity)
 
-# Math library, shared by the app and the tests.
 add_library(SingularityMath STATIC
     ${APP_DIR}/src/Maths/mat4.cpp
     ${APP_DIR}/src/Maths/vec2.cpp
@@ -76,7 +68,6 @@ add_executable(Singularity
 target_include_directories(Singularity PRIVATE ${APP_DIR}/src)
 target_link_libraries(Singularity PRIVATE SingularityMath GLEW::GLEW OpenGL::GL)
 
-# SDL2main provides the WinMain entry point on Windows.
 if(TARGET SDL2::SDL2main)
     target_link_libraries(Singularity PRIVATE SDL2::SDL2main)
 endif()
@@ -88,16 +79,11 @@ if(MSVC)
     set_property(TARGET Singularity PROPERTY VS_DEBUGGER_WORKING_DIRECTORY $<TARGET_FILE_DIR:Singularity>)
 endif()
 
-# The app loads shaders, textures and models from "res/" relative to the
-# working directory, so copy them next to the executable after each build.
 add_custom_command(TARGET Singularity POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${APP_DIR}/res $<TARGET_FILE_DIR:Singularity>/res
     COMMENT "Copying resources next to the executable")
 
-# ---------------------------------------------------------------------------
-# Tests
-# ---------------------------------------------------------------------------
 include(CTest)
 if(BUILD_TESTING)
     add_executable(MathTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/MathTests.cpp)

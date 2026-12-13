@@ -305,5 +305,4 @@ $RECYCLE.BIN/
 # CMake build output
 build/
 
-# Sample models are source assets, not build output
 !Singularity/res/**/*.obj

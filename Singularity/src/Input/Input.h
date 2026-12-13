@@ -6,8 +6,6 @@ namespace Singularity
 {
 	enum class MouseButton { Left, Middle, Right };
 
-	// Collects SDL events once per frame and exposes keyboard, mouse and window
-	// state. Per-frame values (deltas, wheel, pressed, resized) reset in BeginFrame().
 	class Input
 	{
 	public:

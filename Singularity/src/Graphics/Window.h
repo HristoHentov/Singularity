@@ -12,7 +12,6 @@ namespace Singularity
 		Window(int width, int height, const std::string& title);
 		virtual ~Window();
 
-		// Presents the frame, then gathers this frame's input events.
 		void Update();
 		void Clear(float r, float g, float b, float a);
 		bool IsClosed() const;

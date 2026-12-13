@@ -1,6 +1,5 @@
 #include "Shader.h"
 
-
 namespace Singularity
 {
 	static void CheckShaderError(GLuint shader, GLuint flag, bool isProgram, const std::string& errorMessage);
@@ -14,17 +13,17 @@ namespace Singularity
 		_shaders[0] = CreateShader(LoadShader(fileName + ".vs"), GL_VERTEX_SHADER);
 		_shaders[1] = CreateShader(LoadShader(fileName + ".fs"), GL_FRAGMENT_SHADER);
 
-		for (int i = 0; i < NUM_SHADERS; ++i) // Attach loaded shaders into current program.
+		for (int i = 0; i < NUM_SHADERS; ++i)
 			glAttachShader(_program, _shaders[i]);
 
 		glBindAttribLocation(_program, 0, "position");
-		glBindAttribLocation(_program, 1, "texCoord"); // used to bind mesh text coord to shader text coord.
+		glBindAttribLocation(_program, 1, "texCoord");
 		glBindAttribLocation(_program, 2, "normal");
 
-		glLinkProgram(_program); // Link shaders
+		glLinkProgram(_program);
 		CheckShaderError(_program, GL_LINK_STATUS, true, "ERROR! Shader linking failed.");
 
-		glValidateProgram(_program); // Validate shader programs.
+		glValidateProgram(_program);
 		CheckShaderError(_program, GL_VALIDATE_STATUS, true, "ERROR! Shader validation failed.");
 
 		_uniforms[TRANSFORM_U] = glGetUniformLocation(_program, "transform");
@@ -32,7 +31,6 @@ namespace Singularity
 		_uniforms[LIGHT_DIR_U] = glGetUniformLocation(_program, "lightDirection");
 		_uniforms[DIFFUSE_U] = glGetUniformLocation(_program, "diffuse");
 	}
-
 
 	Shader::~Shader()
 	{
@@ -53,13 +51,11 @@ namespace Singularity
 
 	void Shader::Update(const Transform& transform, const Camera& camera)
 	{
-		// mat4 is row-major, so let OpenGL transpose it on upload.
 		mat4 model = transform.GetModel();
 		mat4 mvp = camera.GetViewProjection() * model;
 		glUniformMatrix4fv(_uniforms[TRANSFORM_U], 1, GL_TRUE, mvp.elements);
 		glUniformMatrix4fv(_uniforms[MODEL_U], 1, GL_TRUE, model.elements);
 
-		// Fixed key light until lighting controls arrive: from the upper front left, towards the model.
 		vec3 lightDirection = vec3(0.4f, -0.5f, 1.0f).Normalize();
 		glUniform3f(_uniforms[LIGHT_DIR_U], lightDirection.x, lightDirection.y, lightDirection.z);
 		glUniform1i(_uniforms[DIFFUSE_U], 0);

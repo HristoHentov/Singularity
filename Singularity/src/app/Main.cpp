@@ -12,8 +12,6 @@ static void PrintUsage(const char* program)
 		<< "Press Esc to quit." << std::endl;
 }
 
-// Folder of bundled resources: "res/" next to the executable, so the viewer
-// works no matter which directory it is started from.
 static std::string ResourceDir()
 {
 	std::string base;

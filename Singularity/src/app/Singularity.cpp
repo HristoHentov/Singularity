@@ -35,7 +35,6 @@ namespace Singularity
 		if (input.WasResized())
 			_camera->SetAspectRatio(_window->AspectRatio());
 
-		// Slow turntable spin until the orbit camera lands.
 		_spinDegrees += 30.0f * deltaSeconds;
 		_transform.GetRot().y = _spinDegrees;
 

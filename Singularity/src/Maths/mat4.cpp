@@ -80,7 +80,7 @@ namespace Singularity { namespace Maths {
 
 	mat4 mat4::Perspective(float fov, float aspectRatio, float near, float far)
 	{
-		mat4 result; // all zeros: the bottom-right element must be 0 for a perspective divide by -z
+		mat4 result;
 
 		float q = 1.0f / tan((0.5f * fov) * (M_PI / 180.0f));
 		
@@ -106,7 +106,6 @@ namespace Singularity { namespace Maths {
 		vec3 s = f.Cross(up.Normalize()).Normalize();
 		vec3 u = s.Cross(f);
 
-		// Rows of the view rotation are the camera's right (s), up (u) and back (-f) axes.
 		result.elements[0 + 0 * 4] = s.x;
 		result.elements[1 + 0 * 4] = s.y;
 		result.elements[2 + 0 * 4] = s.z;
