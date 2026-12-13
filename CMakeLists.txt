@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(Singularity VERSION 1.0.0 LANGUAGES C CXX)
+project(Singularity VERSION 1.0.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -39,6 +39,15 @@ if(NOT TARGET GLEW::GLEW)
         GIT_TAG glew-cmake-2.2.0
         GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(glew)
+    if(APPLE)
+        foreach(property LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
+            get_target_property(glew_libs libglew_static ${property})
+            if(glew_libs)
+                list(FILTER glew_libs EXCLUDE REGEX "AGL")
+                set_target_properties(libglew_static PROPERTIES ${property} "${glew_libs}")
+            endif()
+        endforeach()
+    endif()
     add_library(GLEW::GLEW ALIAS libglew_static)
 endif()
 

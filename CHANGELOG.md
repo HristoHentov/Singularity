@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+### Fixed
+- macOS release build: the bundled GLEW no longer links the AGL framework, which current macOS SDKs no longer ship.
+
 ## 1.0.0
 
 First complete release.
