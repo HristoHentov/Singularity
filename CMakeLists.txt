@@ -58,23 +58,38 @@ add_library(imgui STATIC
 target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
 target_link_libraries(imgui PUBLIC SDL2::SDL2 OpenGL::GL)
 
+FetchContent_Declare(cgltf
+    GIT_REPOSITORY https://github.com/jkuhlmann/cgltf.git
+    GIT_TAG v1.15
+    GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(cgltf)
+
 set(APP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Singularity)
 
-add_library(SingularityMath STATIC
+add_library(SingularityCore STATIC
     ${APP_DIR}/src/Camera.cpp
     ${APP_DIR}/src/Graphics/RenderSettings.cpp
+    ${APP_DIR}/src/Loaders/GltfLoader.cpp
+    ${APP_DIR}/src/Loaders/MeshData.cpp
+    ${APP_DIR}/src/Loaders/ModelLoader.cpp
+    ${APP_DIR}/src/Loaders/ObjLoader.cpp
+    ${APP_DIR}/src/Loaders/PlyLoader.cpp
+    ${APP_DIR}/src/Loaders/StlLoader.cpp
     ${APP_DIR}/src/Maths/mat4.cpp
     ${APP_DIR}/src/Maths/vec2.cpp
     ${APP_DIR}/src/Maths/vec3.cpp
     ${APP_DIR}/src/Maths/vec4.cpp
 )
-target_include_directories(SingularityMath PUBLIC ${APP_DIR}/src)
+target_include_directories(SingularityCore PUBLIC ${APP_DIR}/src)
+target_include_directories(SingularityCore PRIVATE ${cgltf_SOURCE_DIR})
+if(MSVC)
+    target_compile_definitions(SingularityCore PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
 
 add_executable(Singularity
     ${APP_DIR}/src/app/Main.cpp
     ${APP_DIR}/src/app/Singularity.cpp
     ${APP_DIR}/src/Transform.cpp
-    ${APP_DIR}/src/obj_loader.cpp
     ${APP_DIR}/src/Graphics/Mesh.cpp
     ${APP_DIR}/src/Graphics/Renderer.cpp
     ${APP_DIR}/src/Graphics/Shader.cpp
@@ -86,7 +101,7 @@ add_executable(Singularity
 )
 
 target_include_directories(Singularity PRIVATE ${APP_DIR}/src)
-target_link_libraries(Singularity PRIVATE SingularityMath imgui GLEW::GLEW OpenGL::GL)
+target_link_libraries(Singularity PRIVATE SingularityCore imgui GLEW::GLEW OpenGL::GL)
 
 if(TARGET SDL2::SDL2main)
     target_link_libraries(Singularity PRIVATE SDL2::SDL2main)
@@ -107,10 +122,17 @@ add_custom_command(TARGET Singularity POST_BUILD
 include(CTest)
 if(BUILD_TESTING)
     add_executable(MathTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/MathTests.cpp)
-    target_link_libraries(MathTests PRIVATE SingularityMath)
+    target_link_libraries(MathTests PRIVATE SingularityCore)
     add_test(NAME MathTests COMMAND MathTests)
 
     add_executable(CameraTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/CameraTests.cpp)
-    target_link_libraries(CameraTests PRIVATE SingularityMath)
+    target_link_libraries(CameraTests PRIVATE SingularityCore)
     add_test(NAME CameraTests COMMAND CameraTests)
+
+    add_executable(LoaderTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/LoaderTests.cpp)
+    target_link_libraries(LoaderTests PRIVATE SingularityCore)
+    target_compile_definitions(LoaderTests PRIVATE
+        TEST_TMP_DIR="${CMAKE_CURRENT_BINARY_DIR}"
+        RESOURCE_DIR="${APP_DIR}/res")
+    add_test(NAME LoaderTests COMMAND LoaderTests)
 endif()

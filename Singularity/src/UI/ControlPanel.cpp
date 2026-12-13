@@ -55,7 +55,7 @@ namespace Singularity
 			ImGui::TextWrapped("%s", scene.modelPath.c_str());
 			ImGui::Text("%u vertices, %u triangles", scene.vertexCount, scene.triangleCount);
 
-			ImGui::InputTextWithHint("##model", "path/to/model.obj", _modelPathBuffer, sizeof(_modelPathBuffer));
+			ImGui::InputTextWithHint("##model", "path/to/model (.obj .stl .ply .gltf .glb)", _modelPathBuffer, sizeof(_modelPathBuffer));
 			ImGui::SameLine();
 			if (ImGui::Button("Open model") && _modelPathBuffer[0])
 			{

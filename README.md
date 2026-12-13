@@ -25,8 +25,11 @@ The build copies `res/` next to the executable, so it can be started from any fo
 ## Usage
 
 ```sh
-./build/Singularity [model.obj] [texture]
+./build/Singularity [model] [texture]
 ```
+
+Supported model formats: Wavefront OBJ, STL (ASCII and binary), PLY (ASCII and
+binary), and glTF 2.0 (`.gltf` and `.glb`, including embedded base colour textures).
 
 With no arguments it shows the bundled cube with a UV-grid texture. Sample
 models live in `Singularity/res/models/` (`cube.obj`, `sphere.obj`, `torus.obj`).
@@ -34,7 +37,7 @@ If the texture can't be loaded the model is drawn plain white.
 
 The control panel switches shading modes, adjusts the light, material and
 background, frames or resets the camera, and opens other models and textures.
-You can also drop a `.obj` or an image file onto the window.
+You can also drop a model or an image file onto the window.
 
 | Control | Action |
 | --- | --- |

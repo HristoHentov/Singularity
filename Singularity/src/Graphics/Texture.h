@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <vector>
 #include <GL/glew.h>
 
 namespace Singularity
@@ -7,19 +8,20 @@ namespace Singularity
 	class Texture
 	{
 	public:
-		Texture(const std::string& fileName);
+		explicit Texture(const std::string& fileName);
+		explicit Texture(const std::vector<unsigned char>& encodedImage);
+		~Texture();
+
 		void Bind(unsigned int unit) const;
 		bool IsLoaded() const { return _loaded; }
 
-		
-		virtual ~Texture();
+		Texture(const Texture&) = delete;
+		Texture& operator=(const Texture&) = delete;
 
 	private:
-		Texture(const Texture& other){}
-		void operator = (const Texture& other){}
+		void Upload(unsigned char* pixels, int width, int height);
 
-		GLuint _textureID;
+		GLuint _textureID = 0;
 		bool _loaded = false;
 	};
-
 }

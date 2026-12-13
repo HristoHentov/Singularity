@@ -1,6 +1,5 @@
 #include "Singularity.h"
 #include <algorithm>
-#include <cctype>
 #include <cmath>
 
 namespace Singularity
@@ -14,13 +13,36 @@ namespace Singularity
 		_camera = std::make_unique<Camera>(50.0f, _window->AspectRatio());
 		_renderer = std::make_unique<Renderer>(options.resourceDir + "shader");
 		_texture = std::make_unique<Texture>(options.texturePath);
-		_mesh = std::make_unique<Mesh>(options.modelPath);
-		_panel = std::make_unique<ControlPanel>(*_window);
-
-		_scene.modelPath = options.modelPath;
 		_scene.texturePath = options.texturePath;
+		_panel = std::make_unique<ControlPanel>(*_window);
+		SetModel(::Singularity::LoadModel(options.modelPath), options.modelPath);
+	}
+
+	void Singularity::SetModel(const MeshData& data, const std::string& path)
+	{
+		_mesh = std::make_unique<Mesh>(data);
+		_scene.modelPath = path;
 		_scene.vertexCount = _mesh->GetVertexCount();
 		_scene.triangleCount = _mesh->GetTriangleCount();
+		_scene.status = "Loaded " + path;
+		_scene.statusIsError = false;
+
+		if (!data.hasTexCoords && _settings.mode == ShadingMode::Textured)
+			_settings.mode = ShadingMode::Smooth;
+
+		if (data.hasTexCoords && !data.textureBytes.empty())
+		{
+			auto texture = std::make_unique<Texture>(data.textureBytes);
+			if (texture->IsLoaded())
+			{
+				_texture = std::move(texture);
+				_scene.texturePath = "(embedded in model)";
+				_settings.mode = ShadingMode::Textured;
+			}
+		}
+		else if (data.hasTexCoords && !data.texturePath.empty())
+			LoadTexture(data.texturePath);
+
 		FrameModel();
 	}
 
@@ -28,13 +50,7 @@ namespace Singularity
 	{
 		try
 		{
-			_mesh = std::make_unique<Mesh>(path);
-			_scene.modelPath = path;
-			_scene.vertexCount = _mesh->GetVertexCount();
-			_scene.triangleCount = _mesh->GetTriangleCount();
-			_scene.status = "Loaded " + path;
-			_scene.statusIsError = false;
-			FrameModel();
+			SetModel(::Singularity::LoadModel(path), path);
 		}
 		catch (const std::exception& e)
 		{
@@ -61,9 +77,7 @@ namespace Singularity
 
 	void Singularity::HandleDroppedFile(const std::string& path)
 	{
-		std::string extension = path.substr(path.find_last_of('.') + 1);
-		std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return (char)std::tolower(c); });
-		if (extension == "obj")
+		if (IsSupportedModel(path))
 			LoadModel(path);
 		else
 			LoadTexture(path);
