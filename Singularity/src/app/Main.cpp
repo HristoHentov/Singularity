@@ -9,7 +9,14 @@ static void PrintUsage(const char* program)
 	std::cout << "Usage: " << program << " [model.obj] [texture]\n"
 		<< "  model.obj  mesh to view (default: the bundled cube)\n"
 		<< "  texture    image to apply (default: the bundled UV grid)\n"
-		<< "Press Esc to quit." << std::endl;
+		<< "\nControls:\n"
+		<< "  Left drag                 orbit\n"
+		<< "  Right/middle drag,\n"
+		<< "  Shift + left drag         pan\n"
+		<< "  Mouse wheel               zoom\n"
+		<< "  F                         frame the model\n"
+		<< "  R                         reset the view\n"
+		<< "  Esc                       quit" << std::endl;
 }
 
 static std::string ResourceDir()

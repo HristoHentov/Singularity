@@ -20,6 +20,7 @@ namespace Singularity
 		const Input& GetInput() const { return _input; }
 		int Width() const { return _width; }
 		int Height() const { return _height; }
+		int PointHeight() const;
 		float AspectRatio() const { return _height > 0 ? (float)_width / (float)_height : 1.0f; }
 
 		Window(const Window&) = delete;
