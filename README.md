@@ -20,8 +20,22 @@ Optional system packages, for faster builds:
 
 Pass `-DSINGULARITY_USE_SYSTEM_DEPS=OFF` to always build the dependencies from source.
 
-The build copies `res/` next to the executable. Run it from that folder:
+The build copies `res/` next to the executable, so it can be started from any folder.
+
+## Usage
 
 ```sh
-cd build && ./Singularity   # on Windows: build\Release\Singularity.exe
+./build/Singularity [model.obj] [texture]
+```
+
+With no arguments it shows the bundled cube with a UV-grid texture. Sample
+models live in `Singularity/res/models/` (`cube.obj`, `sphere.obj`, `torus.obj`).
+If the texture can't be loaded the model is drawn plain white. Press **Esc** to quit.
+
+On Windows the executable is in `build\Release\`.
+
+## Tests
+
+```sh
+ctest --test-dir build -C Release
 ```

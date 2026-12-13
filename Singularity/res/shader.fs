@@ -4,9 +4,13 @@ varying vec2 texCoord0;
 varying vec3 normal0;
 
 uniform sampler2D diffuse;
+uniform vec3 lightDirection;
 
 void main()
 {
-	gl_FragColor = texture2D(diffuse, texCoord0) 
-		* clamp(dot(-vec3(0.2,0.2,0.8), normal0), 0.0, 1.0) * 3;
+	vec3 n = normalize(normal0);
+	float diffuseTerm = max(dot(n, -lightDirection), 0.0);
+	float ambient = 0.2;
+	vec4 albedo = texture2D(diffuse, texCoord0);
+	gl_FragColor = vec4(albedo.rgb * (ambient + diffuseTerm), albedo.a);
 }

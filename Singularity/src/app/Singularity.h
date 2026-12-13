@@ -1,31 +1,41 @@
 #pragma once
+#include <memory>
+#include <string>
 #include "../Graphics/Window.h"
 #include "../Graphics/Shader.h"
 #include "../Graphics/Texture.h"
 #include "../Graphics/Mesh.h"
-
+#include "../Camera.h"
+#include "../Transform.h"
 
 namespace Singularity
 {
-	using namespace Singularity;
+	struct ViewerOptions
+	{
+		std::string windowTitle = "Singularity";
+		int width = 1280;
+		int height = 720;
+		std::string modelPath;
+		std::string texturePath;
+		std::string resourceDir;
+	};
+
 	class Singularity
 	{
-
 	public:
-		Singularity(std::string windowName, int width, int height, vec3 cameraPosition, float fov);
+		explicit Singularity(const ViewerOptions& options);
 		void Run();
-		void Update();
 
 	private:
-		Window * _window;
-		Shader * _shader;
-		Texture * _texture;
-		Camera * _camera;
-		Mesh *_mesh;
+		void Update(float deltaSeconds);
 
-		Transform _tMatrix;
-		float _counter;
-		vec3 _cameraPosition;
+		std::unique_ptr<Window> _window;
+		std::unique_ptr<Shader> _shader;
+		std::unique_ptr<Texture> _texture;
+		std::unique_ptr<Camera> _camera;
+		std::unique_ptr<Mesh> _mesh;
+
+		Transform _transform;
+		float _spinDegrees;
 	};
-	
 }

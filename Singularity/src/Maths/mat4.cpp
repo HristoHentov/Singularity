@@ -31,6 +31,7 @@ namespace Singularity { namespace Maths {
 		return mat4(1.0f);
 	}
 
+	// Storage is row-major: elements[col + row * 4]. Upload with transpose = GL_TRUE.
 	mat4& mat4::Multiply(const mat4& other)
 	{
 		float data[16];
@@ -79,7 +80,7 @@ namespace Singularity { namespace Maths {
 
 	mat4 mat4::Perspective(float fov, float aspectRatio, float near, float far)
 	{
-		mat4 result(1.0f);
+		mat4 result;
 
 		float q = 1.0f / tan((0.5f * fov) * (M_PI / 180.0f));
 		
@@ -102,19 +103,19 @@ namespace Singularity { namespace Maths {
 	{
 		mat4 result = identity();
 		vec3 f = (object - camera).Normalize();
-		vec3 s = f.Cross(up.Normalize());
+		vec3 s = f.Cross(up.Normalize()).Normalize();
 		vec3 u = s.Cross(f);
 
 		result.elements[0 + 0 * 4] = s.x;
-		result.elements[0 + 1 * 4] = s.y;
-		result.elements[0 + 2 * 4] = s.z;
+		result.elements[1 + 0 * 4] = s.y;
+		result.elements[2 + 0 * 4] = s.z;
 
-		result.elements[1 + 0 * 4] = u.x;
+		result.elements[0 + 1 * 4] = u.x;
 		result.elements[1 + 1 * 4] = u.y;
-		result.elements[1 + 2 * 4] = u.z;
+		result.elements[2 + 1 * 4] = u.z;
 
-		result.elements[2 + 0 * 4] = -f.x;
-		result.elements[2 + 1 * 4] = -f.y;
+		result.elements[0 + 2 * 4] = -f.x;
+		result.elements[1 + 2 * 4] = -f.y;
 		result.elements[2 + 2 * 4] = -f.z;
 
 		return result * Translate(vec3(-camera.x, -camera.y, -camera.z));
@@ -144,17 +145,17 @@ namespace Singularity { namespace Maths {
 		float y = axis.y;
 		float z = axis.z;
 
-		result.elements[0 + 0 * 4] = x * omc + c;
+		result.elements[0 + 0 * 4] = x * x * omc + c;
 		result.elements[0 + 1 * 4] = y * x * omc + z * s;
 		result.elements[0 + 2 * 4] = x * z * omc - y * s;
 
 		result.elements[1 + 0 * 4] = x * y * omc - z * s;
-		result.elements[1 + 1 * 4] = y * omc + c;
+		result.elements[1 + 1 * 4] = y * y * omc + c;
 		result.elements[1 + 2 * 4] = y * z * omc + x * s;
 
 		result.elements[2 + 0 * 4] = x * z * omc + y * s;
 		result.elements[2 + 1 * 4] = y * z * omc - x * s;
-		result.elements[2 + 2 * 4] = z * omc + c;
+		result.elements[2 + 2 * 4] = z * z * omc + c;
 
 		return result;
 	}
@@ -179,9 +180,15 @@ namespace Singularity { namespace Maths {
 
 	vec4 mat4::Multiply(const vec4& other) const
 	{
-		std::cout << "TEST" << std::endl;
-		return vec4();
-//		return other.multiply(*this);
+		const float in[4] = { other.x, other.y, other.z, other.w };
+		float out[4];
+		for (int row = 0; row < 4; row++)
+		{
+			out[row] = 0.0f;
+			for (int e = 0; e < 4; e++)
+				out[row] += elements[e + row * 4] * in[e];
+		}
+		return vec4(out[0], out[1], out[2], out[3]);
 	}
 
 	}

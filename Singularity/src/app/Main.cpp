@@ -1,22 +1,56 @@
+#include <SDL.h>
+#include <exception>
 #include <iostream>
-#include "../Graphics/Window.h"
-#include "../app/Singularity.h"
-#include "../Maths/Math.h"
-#include "../Maths/mat4.h"
+#include <string>
+#include "Singularity.h"
 
-
-#define WIDTH 720
-#define HEIGHT 480
-
-//using namespace Singularity;
-
-int main(int argc, char ** argv)
+static void PrintUsage(const char* program)
 {
+	std::cout << "Usage: " << program << " [model.obj] [texture]\n"
+		<< "  model.obj  mesh to view (default: the bundled cube)\n"
+		<< "  texture    image to apply (default: the bundled UV grid)\n"
+		<< "Press Esc to quit." << std::endl;
+}
 
+static std::string ResourceDir()
+{
+	std::string base;
+	if (char* path = SDL_GetBasePath())
+	{
+		base = path;
+		SDL_free(path);
+	}
+	return base + "res/";
+}
 
-	Singularity::Singularity sp("Singularity", 720, 480, Singularity::vec3(0, 0, -2.0f), 70.0f);
-	sp.Run();
+int main(int argc, char** argv)
+{
+	Singularity::ViewerOptions options;
+
+	for (int i = 1; i < argc; ++i)
+	{
+		std::string arg = argv[i];
+		if (arg == "-h" || arg == "--help")
+		{
+			PrintUsage(argv[0]);
+			return 0;
+		}
+	}
+
+	options.resourceDir = ResourceDir();
+	options.modelPath = argc > 1 ? argv[1] : options.resourceDir + "models/cube.obj";
+	options.texturePath = argc > 2 ? argv[2] : options.resourceDir + "uv.jpg";
+
+	try
+	{
+		Singularity::Singularity viewer(options);
+		viewer.Run();
+	}
+	catch (const std::exception& e)
+	{
+		std::cerr << "Error: " << e.what() << std::endl;
+		return 1;
+	}
 
 	return 0;
 }
-

@@ -10,10 +10,6 @@ option(SINGULARITY_USE_SYSTEM_DEPS "Use SDL2 and GLEW installed on the system wh
 
 include(FetchContent)
 
-# ---------------------------------------------------------------------------
-# Dependencies: SDL2 (window, input, GL context) and GLEW (GL function loader).
-# Uses installed packages when available, otherwise builds them from source.
-# ---------------------------------------------------------------------------
 find_package(OpenGL REQUIRED)
 
 if(SINGULARITY_USE_SYSTEM_DEPS)
@@ -45,10 +41,15 @@ if(NOT TARGET GLEW::GLEW)
     add_library(GLEW::GLEW ALIAS libglew_static)
 endif()
 
-# ---------------------------------------------------------------------------
-# Application
-# ---------------------------------------------------------------------------
 set(APP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Singularity)
+
+add_library(SingularityMath STATIC
+    ${APP_DIR}/src/Maths/mat4.cpp
+    ${APP_DIR}/src/Maths/vec2.cpp
+    ${APP_DIR}/src/Maths/vec3.cpp
+    ${APP_DIR}/src/Maths/vec4.cpp
+)
+target_include_directories(SingularityMath PUBLIC ${APP_DIR}/src)
 
 add_executable(Singularity
     ${APP_DIR}/src/app/Main.cpp
@@ -60,17 +61,13 @@ add_executable(Singularity
     ${APP_DIR}/src/Graphics/Shader.cpp
     ${APP_DIR}/src/Graphics/Texture.cpp
     ${APP_DIR}/src/Graphics/Window.cpp
-    ${APP_DIR}/src/Graphics/stb_image.c
-    ${APP_DIR}/src/Maths/mat4.cpp
-    ${APP_DIR}/src/Maths/vec2.cpp
-    ${APP_DIR}/src/Maths/vec3.cpp
-    ${APP_DIR}/src/Maths/vec4.cpp
+    ${APP_DIR}/src/Graphics/stb_image.cpp
+    ${APP_DIR}/src/Input/Input.cpp
 )
 
 target_include_directories(Singularity PRIVATE ${APP_DIR}/src)
-target_link_libraries(Singularity PRIVATE GLEW::GLEW OpenGL::GL)
+target_link_libraries(Singularity PRIVATE SingularityMath GLEW::GLEW OpenGL::GL)
 
-# SDL2main provides the WinMain entry point on Windows.
 if(TARGET SDL2::SDL2main)
     target_link_libraries(Singularity PRIVATE SDL2::SDL2main)
 endif()
@@ -82,9 +79,14 @@ if(MSVC)
     set_property(TARGET Singularity PROPERTY VS_DEBUGGER_WORKING_DIRECTORY $<TARGET_FILE_DIR:Singularity>)
 endif()
 
-# The app loads shaders, textures and models from "res/" relative to the
-# working directory, so copy them next to the executable after each build.
 add_custom_command(TARGET Singularity POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${APP_DIR}/res $<TARGET_FILE_DIR:Singularity>/res
     COMMENT "Copying resources next to the executable")
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(MathTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/MathTests.cpp)
+    target_link_libraries(MathTests PRIVATE SingularityMath)
+    add_test(NAME MathTests COMMAND MathTests)
+endif()
