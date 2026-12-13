@@ -1,5 +1,6 @@
 #pragma once
 #include <SDL.h>
+#include <string>
 #include <unordered_set>
 
 namespace Singularity
@@ -22,6 +23,8 @@ namespace Singularity
 		int MouseDeltaY() const { return _mouseDeltaY; }
 		float WheelDelta() const { return _wheelDelta; }
 
+		const std::string& DroppedFile() const { return _droppedFile; }
+
 		bool QuitRequested() const { return _quit; }
 		bool WasResized() const { return _resized; }
 		int WindowWidth() const { return _windowWidth; }
@@ -34,6 +37,7 @@ namespace Singularity
 		int _mouseX = 0, _mouseY = 0;
 		int _mouseDeltaX = 0, _mouseDeltaY = 0;
 		float _wheelDelta = 0.0f;
+		std::string _droppedFile;
 		bool _quit = false;
 		bool _resized = false;
 		int _windowWidth = 0, _windowHeight = 0;

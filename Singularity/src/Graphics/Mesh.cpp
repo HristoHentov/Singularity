@@ -74,6 +74,7 @@ namespace Singularity
 		}
 
 		_drawCount = model.indices.size();
+		_vertexCount = model.positions.size();
 
 		glGenVertexArrays(1, &_vertexArrayObject);
 		glBindVertexArray(_vertexArrayObject);

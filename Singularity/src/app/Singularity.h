@@ -8,6 +8,7 @@
 #include "../Graphics/Mesh.h"
 #include "../Camera.h"
 #include "../Transform.h"
+#include "../UI/ControlPanel.h"
 
 namespace Singularity
 {
@@ -32,12 +33,18 @@ namespace Singularity
 		void HandleCameraInput();
 		void HandleRenderInput(float deltaSeconds);
 		void FrameModel();
+		void LoadModel(const std::string& path);
+		void LoadTexture(const std::string& path);
+		void HandleDroppedFile(const std::string& path);
+		void ApplyPanelActions(const PanelActions& actions);
 
 		std::unique_ptr<Window> _window;
 		std::unique_ptr<Renderer> _renderer;
 		std::unique_ptr<Texture> _texture;
 		std::unique_ptr<Camera> _camera;
 		std::unique_ptr<Mesh> _mesh;
+		std::unique_ptr<ControlPanel> _panel;
+		SceneInfo _scene;
 
 		Transform _transform;
 		RenderSettings _settings;

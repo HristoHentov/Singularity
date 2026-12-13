@@ -14,6 +14,7 @@ namespace Singularity
 		
 		static unsigned char white[4] = { 255, 255, 255, 255 };
 		bool loaded = imageData != NULL;
+		_loaded = loaded;
 		if (!loaded)
 		{
 			std::cerr << "Texture at \"" << fileName << "\" failed to load, using plain white." << std::endl;

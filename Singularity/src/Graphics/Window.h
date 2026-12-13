@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <string>
 #include <SDL.h>
 #include "../Input/Input.h"
@@ -18,6 +19,9 @@ namespace Singularity
 		void Close() { _isClosed = true; }
 
 		const Input& GetInput() const { return _input; }
+		SDL_Window* Handle() const { return _window; }
+		SDL_GLContext Context() const { return _glContext; }
+		void SetEventHook(std::function<void(const SDL_Event&)> hook) { _eventHook = std::move(hook); }
 		int Width() const { return _width; }
 		int Height() const { return _height; }
 		int PointHeight() const;
@@ -30,6 +34,7 @@ namespace Singularity
 		SDL_Window* _window;
 		SDL_GLContext _glContext;
 		Input _input;
+		std::function<void(const SDL_Event&)> _eventHook;
 		int _width;
 		int _height;
 		bool _isClosed;

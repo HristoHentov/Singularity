@@ -56,7 +56,11 @@ namespace Singularity
 		_input.BeginFrame();
 		SDL_Event event;
 		while (SDL_PollEvent(&event))
+		{
+			if (_eventHook)
+				_eventHook(event);
 			_input.HandleEvent(event);
+		}
 
 		if (_input.QuitRequested())
 			_isClosed = true;

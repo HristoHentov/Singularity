@@ -32,6 +32,10 @@ With no arguments it shows the bundled cube with a UV-grid texture. Sample
 models live in `Singularity/res/models/` (`cube.obj`, `sphere.obj`, `torus.obj`).
 If the texture can't be loaded the model is drawn plain white.
 
+The control panel switches shading modes, adjusts the light, material and
+background, frames or resets the camera, and opens other models and textures.
+You can also drop a `.obj` or an image file onto the window.
+
 | Control | Action |
 | --- | --- |
 | Left drag | Orbit around the model |
@@ -41,6 +45,7 @@ If the texture can't be loaded the model is drawn plain white.
 | R | Reset the view |
 | 1 / 2 / 3 / 4 | Wireframe / flat / smooth / textured shading |
 | W | Toggle wireframe overlay |
+| H | Show or hide the control panel |
 | Arrow keys | Move the light |
 | [ / ] | Light intensity down / up |
 | Esc | Quit |

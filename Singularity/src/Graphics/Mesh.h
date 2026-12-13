@@ -35,6 +35,8 @@ namespace Singularity
 		const vec3& GetBoundsMin() const { return _boundsMin; }
 		const vec3& GetBoundsMax() const { return _boundsMax; }
 		vec3 GetCenter() const;
+		unsigned int GetVertexCount() const { return _vertexCount; }
+		unsigned int GetTriangleCount() const { return _drawCount / 3; }
 		float GetRadius() const;
 
 	private:
@@ -57,6 +59,7 @@ namespace Singularity
 
 		vec3 _boundsMin;
 		vec3 _boundsMax;
+		unsigned int _vertexCount = 0;
 		unsigned int _drawCount;
 	};
 
