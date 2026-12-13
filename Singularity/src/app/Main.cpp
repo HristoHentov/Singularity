@@ -6,8 +6,8 @@
 
 static void PrintUsage(const char* program)
 {
-	std::cout << "Usage: " << program << " [model.obj] [texture]\n"
-		<< "  model.obj  mesh to view (default: the bundled cube)\n"
+	std::cout << "Usage: " << program << " [model] [texture]\n"
+		<< "  model      .obj, .stl, .ply, .gltf or .glb file to view (default: the bundled cube)\n"
 		<< "  texture    image to apply (default: the bundled UV grid)\n"
 		<< "\nControls:\n"
 		<< "  Left drag                 orbit\n"
