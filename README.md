@@ -1,6 +1,17 @@
 # Singularity
 
-A simple 3D model viewer written in C++ with SDL2 and OpenGL 3.3.
+A small, fast 3D model viewer written in C++17 with SDL2, OpenGL 3.3 and Dear ImGui.
+Runs on Windows, Linux and macOS.
+
+![Singularity showing a torus with smooth shading and a wireframe overlay](docs/screenshot.png)
+
+## Features
+
+- **Formats:** Wavefront OBJ, STL (ASCII and binary), PLY (ASCII and binary), glTF 2.0 (`.gltf`/`.glb`) with embedded textures
+- **Camera:** orbit, pan and zoom around the model, automatic framing, reset
+- **Shading:** wireframe, flat, smooth and textured, with an optional wireframe overlay
+- **Lighting:** Blinn-Phong directional light with adjustable direction, colour, intensity and ambient; material colour, specular strength and shininess
+- **Control panel** for every setting, plus opening files by path or by dropping them onto the window
 
 ## Building
 

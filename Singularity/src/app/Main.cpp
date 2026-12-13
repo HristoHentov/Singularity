@@ -47,6 +47,11 @@ int main(int argc, char** argv)
 			PrintUsage(argv[0]);
 			return 0;
 		}
+		if (arg == "-v" || arg == "--version")
+		{
+			std::cout << "Singularity " << SINGULARITY_VERSION << std::endl;
+			return 0;
+		}
 	}
 
 	options.resourceDir = ResourceDir();

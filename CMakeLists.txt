@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(Singularity VERSION 0.1.0 LANGUAGES C CXX)
+project(Singularity VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -101,6 +101,7 @@ add_executable(Singularity
 )
 
 target_include_directories(Singularity PRIVATE ${APP_DIR}/src)
+target_compile_definitions(Singularity PRIVATE SINGULARITY_VERSION="${PROJECT_VERSION}")
 target_link_libraries(Singularity PRIVATE SingularityCore imgui GLEW::GLEW OpenGL::GL)
 
 if(TARGET SDL2::SDL2main)
@@ -118,6 +119,15 @@ add_custom_command(TARGET Singularity POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${APP_DIR}/res $<TARGET_FILE_DIR:Singularity>/res
     COMMENT "Copying resources next to the executable")
+
+install(TARGETS Singularity RUNTIME DESTINATION .)
+install(DIRECTORY ${APP_DIR}/res DESTINATION .)
+install(FILES README.md CHANGELOG.md DESTINATION .)
+
+set(CPACK_GENERATOR ZIP)
+set(CPACK_PACKAGE_FILE_NAME "Singularity-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}")
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
+include(CPack)
 
 include(CTest)
 if(BUILD_TESTING)
