@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include <GLEW/glew.h>
+#include <GL/glew.h>
 
 namespace Singularity
 {

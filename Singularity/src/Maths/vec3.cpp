@@ -1,5 +1,5 @@
-#pragma once
 
+#include <cmath>
 #include "vec3.h"
 
 namespace Singularity { namespace Maths {

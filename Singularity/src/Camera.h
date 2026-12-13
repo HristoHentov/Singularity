@@ -1,6 +1,5 @@
 #pragma once
-#include "Math.h"
-#include "Maths/mat4.h"
+#include "Maths/Math.h"
 
 namespace Singularity
 {

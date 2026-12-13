@@ -17,7 +17,7 @@ namespace Singularity { namespace Maths {
 
 		vec3 Cross(const vec3& other) const;
 		vec3 Normalize() const;
-		float vec3::Magnitude() const;
+		float Magnitude() const;
 
 		friend vec3 operator+(vec3 left, const vec3& right);
 		friend vec3 operator-(vec3 left, const vec3& right);

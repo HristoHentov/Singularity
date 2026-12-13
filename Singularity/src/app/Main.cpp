@@ -1,6 +1,6 @@
 #include <iostream>
 #include "../Graphics/Window.h"
-#include "../app/Singularity.h"/
+#include "../app/Singularity.h"
 #include "../Maths/Math.h"
 #include "../Maths/mat4.h"
 
