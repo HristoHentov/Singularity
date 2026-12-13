@@ -1,41 +1,37 @@
 #pragma once
 
-#include <iostream>
-#include <fstream>
 #include <string>
+#include <unordered_map>
 #include <GL/glew.h>
-#include "../Transform.h"
-#include "../Camera.h"
+#include "../Maths/Math.h"
 
 namespace Singularity
 {
+	using namespace Maths;
+
 	class Shader
 	{
 	public:
 		explicit Shader(const std::string& fileName);
+		~Shader();
 
 		void Bind();
-		void Update(const Transform& transform, const Camera& camera); // Updates all the uniforms.
 
-		virtual ~Shader();
+		void SetInt(const std::string& name, int value);
+		void SetFloat(const std::string& name, float value);
+		void SetVec3(const std::string& name, const vec3& value);
+		void SetMat4(const std::string& name, const mat4& value);
+
+		Shader(const Shader&) = delete;
+		Shader& operator=(const Shader&) = delete;
 
 	private:
-		static const unsigned int NUM_SHADERS = 2; // the number of shaders to use.
+		GLint Location(const std::string& name);
 
-		enum
-		{
-			TRANSFORM_U,
-			MODEL_U,
-			LIGHT_DIR_U,
-			DIFFUSE_U,
-			NUM_UNIFORMS
-		};
+		static const unsigned int NUM_SHADERS = 2;
 
 		GLuint _program;
 		GLuint _shaders[NUM_SHADERS];
-		GLint _uniforms[NUM_UNIFORMS];
-
-		
+		std::unordered_map<std::string, GLint> _locations;
 	};
-
 }

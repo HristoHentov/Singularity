@@ -8,7 +8,7 @@ namespace Singularity
 	{
 	public:
 		Texture(const std::string& fileName);
-		void Bind(unsigned int unit);
+		void Bind(unsigned int unit) const;
 
 		
 		virtual ~Texture();

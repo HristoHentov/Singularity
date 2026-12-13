@@ -1,6 +1,6 @@
 # Singularity
 
-A simple 3D model viewer written in C++ with SDL2 and OpenGL.
+A simple 3D model viewer written in C++ with SDL2 and OpenGL 3.3.
 
 ## Building
 
@@ -39,6 +39,10 @@ If the texture can't be loaded the model is drawn plain white.
 | Mouse wheel | Zoom |
 | F | Frame the model |
 | R | Reset the view |
+| 1 / 2 / 3 / 4 | Wireframe / flat / smooth / textured shading |
+| W | Toggle wireframe overlay |
+| Arrow keys | Move the light |
+| [ / ] | Light intensity down / up |
 | Esc | Quit |
 
 On Windows the executable is in `build\Release\`.

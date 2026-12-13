@@ -16,6 +16,10 @@ static void PrintUsage(const char* program)
 		<< "  Mouse wheel               zoom\n"
 		<< "  F                         frame the model\n"
 		<< "  R                         reset the view\n"
+		<< "  1 / 2 / 3 / 4             wireframe / flat / smooth / textured\n"
+		<< "  W                         toggle wireframe overlay\n"
+		<< "  Arrow keys                move the light\n"
+		<< "  [ / ]                     light intensity down / up\n"
 		<< "  Esc                       quit" << std::endl;
 }
 

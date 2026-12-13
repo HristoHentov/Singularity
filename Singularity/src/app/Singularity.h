@@ -2,7 +2,8 @@
 #include <memory>
 #include <string>
 #include "../Graphics/Window.h"
-#include "../Graphics/Shader.h"
+#include "../Graphics/Renderer.h"
+#include "../Graphics/RenderSettings.h"
 #include "../Graphics/Texture.h"
 #include "../Graphics/Mesh.h"
 #include "../Camera.h"
@@ -29,14 +30,16 @@ namespace Singularity
 	private:
 		void Update(float deltaSeconds);
 		void HandleCameraInput();
+		void HandleRenderInput(float deltaSeconds);
 		void FrameModel();
 
 		std::unique_ptr<Window> _window;
-		std::unique_ptr<Shader> _shader;
+		std::unique_ptr<Renderer> _renderer;
 		std::unique_ptr<Texture> _texture;
 		std::unique_ptr<Camera> _camera;
 		std::unique_ptr<Mesh> _mesh;
 
 		Transform _transform;
+		RenderSettings _settings;
 	};
 }

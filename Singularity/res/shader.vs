@@ -1,18 +1,22 @@
-#version 120
+#version 330 core
 
-attribute vec3 position;
-attribute vec2 texCoord;
-attribute vec3 normal;
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec2 texCoord;
+layout(location = 2) in vec3 normal;
 
-varying vec2 texCoord0;
-varying vec3 normal0;
+out vec3 worldPosition;
+out vec3 worldNormal;
+out vec2 uv;
 
 uniform mat4 transform;
 uniform mat4 model;
+uniform mat4 normalMatrix;
 
 void main()
 {
+	vec4 world = model * vec4(position, 1.0);
+	worldPosition = world.xyz;
+	worldNormal = mat3(normalMatrix) * normal;
+	uv = texCoord;
 	gl_Position = transform * vec4(position, 1.0);
-	texCoord0 = texCoord;
-	normal0 = (model * vec4(normal, 0.0)).xyz;
 }

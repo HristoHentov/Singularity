@@ -33,7 +33,7 @@ namespace Singularity
 			stbi_image_free(imageData);
 	}
 
-	void Texture::Bind(unsigned unit) 
+	void Texture::Bind(unsigned unit) const 
 	{
 		assert(unit >= 0 && unit < 32);
 
