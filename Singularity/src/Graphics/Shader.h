@@ -3,7 +3,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <GLEW/glew.h>
+#include <GL/glew.h>
 #include "../Transform.h"
 #include "../Camera.h"
 

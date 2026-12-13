@@ -1,5 +1,5 @@
 #include "Window.h"
-#include <GLEW/glew.h>
+#include <GL/glew.h>
 #include "../Maths/vec4.h"
 #include <iostream>
 

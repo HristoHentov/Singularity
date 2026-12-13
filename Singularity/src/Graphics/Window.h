@@ -1,8 +1,8 @@
 #pragma once
 
-#include <SDL2/SDL.H>
+#include <string>
+#include <SDL.h>
 #include "../Maths/Math.h"
-//#include "../../include/SDL2/SDL.h"
 
 namespace Singularity
 {

@@ -1,6 +1,5 @@
 #include "Shader.h"
 
-//#include "../../include/GLEW/glew.h"
 
 namespace Singularity
 {

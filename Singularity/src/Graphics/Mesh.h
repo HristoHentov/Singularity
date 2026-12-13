@@ -1,7 +1,7 @@
 #pragma once
 #include "../Maths/Math.h"
 #include "../obj_loader.h"
-#include "GLEW/glew.h"
+#include <GL/glew.h>
 
 namespace Singularity
 {
