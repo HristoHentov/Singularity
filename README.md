@@ -30,7 +30,16 @@ The build copies `res/` next to the executable, so it can be started from any fo
 
 With no arguments it shows the bundled cube with a UV-grid texture. Sample
 models live in `Singularity/res/models/` (`cube.obj`, `sphere.obj`, `torus.obj`).
-If the texture can't be loaded the model is drawn plain white. Press **Esc** to quit.
+If the texture can't be loaded the model is drawn plain white.
+
+| Control | Action |
+| --- | --- |
+| Left drag | Orbit around the model |
+| Right or middle drag, Shift + left drag | Pan |
+| Mouse wheel | Zoom |
+| F | Frame the model |
+| R | Reset the view |
+| Esc | Quit |
 
 On Windows the executable is in `build\Release\`.
 

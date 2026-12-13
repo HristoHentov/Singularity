@@ -44,6 +44,7 @@ endif()
 set(APP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Singularity)
 
 add_library(SingularityMath STATIC
+    ${APP_DIR}/src/Camera.cpp
     ${APP_DIR}/src/Maths/mat4.cpp
     ${APP_DIR}/src/Maths/vec2.cpp
     ${APP_DIR}/src/Maths/vec3.cpp
@@ -54,7 +55,6 @@ target_include_directories(SingularityMath PUBLIC ${APP_DIR}/src)
 add_executable(Singularity
     ${APP_DIR}/src/app/Main.cpp
     ${APP_DIR}/src/app/Singularity.cpp
-    ${APP_DIR}/src/Camera.cpp
     ${APP_DIR}/src/Transform.cpp
     ${APP_DIR}/src/obj_loader.cpp
     ${APP_DIR}/src/Graphics/Mesh.cpp
@@ -89,4 +89,8 @@ if(BUILD_TESTING)
     add_executable(MathTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/MathTests.cpp)
     target_link_libraries(MathTests PRIVATE SingularityMath)
     add_test(NAME MathTests COMMAND MathTests)
+
+    add_executable(CameraTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/CameraTests.cpp)
+    target_link_libraries(CameraTests PRIVATE SingularityMath)
+    add_test(NAME CameraTests COMMAND CameraTests)
 endif()

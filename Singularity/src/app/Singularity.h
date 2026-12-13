@@ -28,6 +28,8 @@ namespace Singularity
 
 	private:
 		void Update(float deltaSeconds);
+		void HandleCameraInput();
+		void FrameModel();
 
 		std::unique_ptr<Window> _window;
 		std::unique_ptr<Shader> _shader;
@@ -36,6 +38,5 @@ namespace Singularity
 		std::unique_ptr<Mesh> _mesh;
 
 		Transform _transform;
-		float _spinDegrees;
 	};
 }
