@@ -11,6 +11,12 @@ namespace Singularity
 		return ImGui::ColorEdit3(label, &color.x);
 	}
 
+	static std::string FileName(const std::string& path)
+	{
+		size_t slash = path.find_last_of("/\\");
+		return slash == std::string::npos ? path : path.substr(slash + 1);
+	}
+
 	ControlPanel::ControlPanel(Window& window)
 	{
 		IMGUI_CHECKVERSION();
@@ -47,15 +53,17 @@ namespace Singularity
 			return actions;
 
 		ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
-		ImGui::SetNextWindowSize(ImVec2(330, 0), ImGuiCond_FirstUseEver);
-		ImGui::Begin("Singularity", &_visible);
+		ImGui::Begin("Singularity", &_visible, ImGuiWindowFlags_AlwaysAutoResize);
+		ImGui::PushItemWidth(220.0f);
 
 		if (ImGui::CollapsingHeader("Model", ImGuiTreeNodeFlags_DefaultOpen))
 		{
-			ImGui::TextWrapped("%s", scene.modelPath.c_str());
+			ImGui::TextUnformatted(FileName(scene.modelPath).c_str());
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("%s", scene.modelPath.c_str());
 			ImGui::Text("%u vertices, %u triangles", scene.vertexCount, scene.triangleCount);
 
-			ImGui::InputTextWithHint("##model", "path/to/model.obj", _modelPathBuffer, sizeof(_modelPathBuffer));
+			ImGui::InputTextWithHint("##model", "path/to/model (.obj .stl .ply .gltf .glb)", _modelPathBuffer, sizeof(_modelPathBuffer));
 			ImGui::SameLine();
 			if (ImGui::Button("Open model") && _modelPathBuffer[0])
 			{
@@ -76,7 +84,9 @@ namespace Singularity
 			{
 				ImVec4 color = scene.statusIsError ? ImVec4(1.0f, 0.45f, 0.4f, 1.0f) : ImVec4(0.6f, 0.9f, 0.6f, 1.0f);
 				ImGui::PushStyleColor(ImGuiCol_Text, color);
-				ImGui::TextWrapped("%s", scene.status.c_str());
+				ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 360.0f);
+				ImGui::TextUnformatted(scene.status.c_str());
+				ImGui::PopTextWrapPos();
 				ImGui::PopStyleColor();
 			}
 		}
@@ -134,6 +144,7 @@ namespace Singularity
 		ImGui::Separator();
 		ImGui::TextDisabled("%.0f FPS  |  H hides this panel", ImGui::GetIO().Framerate);
 
+		ImGui::PopItemWidth();
 		ImGui::End();
 		return actions;
 	}

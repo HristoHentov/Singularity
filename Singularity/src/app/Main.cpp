@@ -6,8 +6,8 @@
 
 static void PrintUsage(const char* program)
 {
-	std::cout << "Usage: " << program << " [model.obj] [texture]\n"
-		<< "  model.obj  mesh to view (default: the bundled cube)\n"
+	std::cout << "Usage: " << program << " [model] [texture]\n"
+		<< "  model      .obj, .stl, .ply, .gltf or .glb file to view (default: the bundled cube)\n"
 		<< "  texture    image to apply (default: the bundled UV grid)\n"
 		<< "\nControls:\n"
 		<< "  Left drag                 orbit\n"
@@ -45,6 +45,11 @@ int main(int argc, char** argv)
 		if (arg == "-h" || arg == "--help")
 		{
 			PrintUsage(argv[0]);
+			return 0;
+		}
+		if (arg == "-v" || arg == "--version")
+		{
+			std::cout << "Singularity " << SINGULARITY_VERSION << std::endl;
 			return 0;
 		}
 	}

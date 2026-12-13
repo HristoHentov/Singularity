@@ -6,6 +6,7 @@
 #include "../Graphics/RenderSettings.h"
 #include "../Graphics/Texture.h"
 #include "../Graphics/Mesh.h"
+#include "../Loaders/ModelLoader.h"
 #include "../Camera.h"
 #include "../Transform.h"
 #include "../UI/ControlPanel.h"
@@ -14,7 +15,7 @@ namespace Singularity
 {
 	struct ViewerOptions
 	{
-		std::string windowTitle = "Singularity";
+		std::string windowTitle = "Singularity " SINGULARITY_VERSION;
 		int width = 1280;
 		int height = 720;
 		std::string modelPath;
@@ -33,6 +34,7 @@ namespace Singularity
 		void HandleCameraInput();
 		void HandleRenderInput(float deltaSeconds);
 		void FrameModel();
+		void SetModel(const MeshData& data, const std::string& path);
 		void LoadModel(const std::string& path);
 		void LoadTexture(const std::string& path);
 		void HandleDroppedFile(const std::string& path);
