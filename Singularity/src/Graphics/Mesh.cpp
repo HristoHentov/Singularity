@@ -2,6 +2,7 @@
 #include <vector>
 #include "../obj_loader.h"
 #include <iostream>
+#include <stdexcept>
 
 namespace Singularity
 {
@@ -26,13 +27,18 @@ namespace Singularity
 
 	Mesh::Mesh(const std::string& modelPath)
 	{
-		IndexedModel model = OBJModel(modelPath).ToIndexedModel();
-		std::cout << "Model succesfully loaded." << std::endl;
+		OBJModel obj(modelPath);
+		if (obj.vertices.empty() || obj.OBJIndices.empty())
+			throw std::runtime_error("Could not load a mesh from \"" + modelPath + "\"");
+
+		IndexedModel model = obj.ToIndexedModel();
+		std::cout << "Loaded " << modelPath << std::endl;
 		InitMesh(model);
 	}
 
 	Mesh::~Mesh()
 	{
+		glDeleteBuffers(NUM_BUFFERS, _vertexArrayBuffers);
 		glDeleteVertexArrays(1, &_vertexArrayObject);
 	}
 
@@ -63,7 +69,7 @@ namespace Singularity
 
 
 		glBindBuffer(GL_ARRAY_BUFFER, _vertexArrayBuffers[TEXCOORD_VB]);
-		glBufferData(GL_ARRAY_BUFFER, model.positions.size() * sizeof(model.texCoords[0]), &model.texCoords[0], GL_STATIC_DRAW);
+		glBufferData(GL_ARRAY_BUFFER, model.texCoords.size() * sizeof(model.texCoords[0]), &model.texCoords[0], GL_STATIC_DRAW);
 
 		glEnableVertexAttribArray(1);
 		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, 0);
@@ -82,6 +88,6 @@ namespace Singularity
 
 		glBindVertexArray(0);
 
-		std::cout << "Verticies: " << _drawCount << std::endl;
+		std::cout << "Vertices: " << model.positions.size() << ", triangles: " << _drawCount / 3 << std::endl;
 	}
 }

@@ -28,6 +28,9 @@ namespace Singularity
 		CheckShaderError(_program, GL_VALIDATE_STATUS, true, "ERROR! Shader validation failed.");
 
 		_uniforms[TRANSFORM_U] = glGetUniformLocation(_program, "transform");
+		_uniforms[MODEL_U] = glGetUniformLocation(_program, "model");
+		_uniforms[LIGHT_DIR_U] = glGetUniformLocation(_program, "lightDirection");
+		_uniforms[DIFFUSE_U] = glGetUniformLocation(_program, "diffuse");
 	}
 
 
@@ -50,9 +53,16 @@ namespace Singularity
 
 	void Shader::Update(const Transform& transform, const Camera& camera)
 	{
-		// if matrix math fails set GL_FALSE to GL_TRUE
-		mat4 model = camera.GetViewProjection() * transform.GetModel();
-		glUniformMatrix4fv(_uniforms[TRANSFORM_U], 1, GL_TRUE, model.elements); //omfg if this works
+		// mat4 is row-major, so let OpenGL transpose it on upload.
+		mat4 model = transform.GetModel();
+		mat4 mvp = camera.GetViewProjection() * model;
+		glUniformMatrix4fv(_uniforms[TRANSFORM_U], 1, GL_TRUE, mvp.elements);
+		glUniformMatrix4fv(_uniforms[MODEL_U], 1, GL_TRUE, model.elements);
+
+		// Fixed key light until lighting controls arrive: from the upper front left, towards the model.
+		vec3 lightDirection = vec3(0.4f, -0.5f, 1.0f).Normalize();
+		glUniform3f(_uniforms[LIGHT_DIR_U], lightDirection.x, lightDirection.y, lightDirection.z);
+		glUniform1i(_uniforms[DIFFUSE_U], 0);
 	}
 
 	static std::string LoadShader(const std::string path)

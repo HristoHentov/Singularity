@@ -1,50 +1,51 @@
-#include "../Graphics/Window.h"
-#include "../Graphics/Shader.h"
-#include "../Graphics/Texture.h"
-#include "../Graphics/Mesh.h"
 #include "Singularity.h"
-
-
-#define TEXTURE_PATH "res/map.jpg"
-#define SHADER_PATH  "res/shader"
-#define MODEL_PATH   "res/plane.obj"
-
 
 namespace Singularity
 {
-	 Singularity::Singularity(std::string windowName, int width, int height, vec3 cameraPosition, float fov)
-		{
-			this->_window = new Window(width, height, windowName);
-			this->_camera = new Camera(cameraPosition, fov, ((float)width / (float)height), 0.01f, 1000.0f);
-			this->_texture = new Texture(TEXTURE_PATH);
-			this->_mesh = new Mesh(MODEL_PATH);
-			this->_shader = new Shader(SHADER_PATH);
-			_counter = 0;
-		}
+	Singularity::Singularity(const ViewerOptions& options)
+		: _spinDegrees(0.0f)
+	{
+		_window = std::make_unique<Window>(options.width, options.height, options.windowTitle);
+		_camera = std::make_unique<Camera>(vec3(0.0f, 0.0f, -3.0f), 70.0f, _window->AspectRatio(), 0.01f, 1000.0f);
+		_shader = std::make_unique<Shader>(options.resourceDir + "shader");
+		_texture = std::make_unique<Texture>(options.texturePath);
+		_mesh = std::make_unique<Mesh>(options.modelPath);
+	}
 
 	void Singularity::Run()
+	{
+		Uint64 previous = SDL_GetPerformanceCounter();
+		const double frequency = (double)SDL_GetPerformanceFrequency();
+
+		while (!_window->IsClosed())
 		{
-			while (!_window->IsClosed())
-			{
-				Update();
-			}
+			Uint64 now = SDL_GetPerformanceCounter();
+			float deltaSeconds = (float)((now - previous) / frequency);
+			previous = now;
+
+			Update(deltaSeconds);
 		}
+	}
 
-		void Singularity::Update()
-		{
-			_window->Clear(0.0f, 0.0f, 0.2f, 1.0f);
-			//.GetRot().y = _counter * 10;
-			_tMatrix.GetRot().x = _counter * 10;
-			//_tMatrix.GetRot().z = _cameraPosition.z;
+	void Singularity::Update(float deltaSeconds)
+	{
+		const Input& input = _window->GetInput();
+		if (input.WasKeyPressed(SDLK_ESCAPE))
+			_window->Close();
+		if (input.WasResized())
+			_camera->SetAspectRatio(_window->AspectRatio());
 
-			_texture->Bind(0);
-			_shader->Bind();
-			_shader->Update(_tMatrix, *_camera);
+		// Slow turntable spin until the orbit camera lands.
+		_spinDegrees += 30.0f * deltaSeconds;
+		_transform.GetRot().y = _spinDegrees;
 
-			_mesh->Draw();
-			_window->Update();
+		_window->Clear(0.08f, 0.08f, 0.12f, 1.0f);
 
-			_counter += 0.1f;
-			_cameraPosition.z -= 0.25f;
-		}
+		_shader->Bind();
+		_texture->Bind(0);
+		_shader->Update(_transform, *_camera);
+		_mesh->Draw();
+
+		_window->Update();
+	}
 }

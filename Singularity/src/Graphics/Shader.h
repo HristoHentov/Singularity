@@ -12,7 +12,7 @@ namespace Singularity
 	class Shader
 	{
 	public:
-		Shader(const std::string& fileName);
+		explicit Shader(const std::string& fileName);
 
 		void Bind();
 		void Update(const Transform& transform, const Camera& camera); // Updates all the uniforms.
@@ -25,12 +25,15 @@ namespace Singularity
 		enum
 		{
 			TRANSFORM_U,
+			MODEL_U,
+			LIGHT_DIR_U,
+			DIFFUSE_U,
 			NUM_UNIFORMS
 		};
 
 		GLuint _program;
 		GLuint _shaders[NUM_SHADERS];
-		GLuint _uniforms[NUM_UNIFORMS];
+		GLint _uniforms[NUM_UNIFORMS];
 
 		
 	};
