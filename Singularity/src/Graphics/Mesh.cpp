@@ -43,7 +43,7 @@ namespace Singularity
 		glDeleteVertexArrays(1, &_vertexArrayObject);
 	}
 
-	void Mesh::Draw()
+	void Mesh::Draw() const
 	{
 		glBindVertexArray(_vertexArrayObject);
 

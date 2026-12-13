@@ -59,6 +59,16 @@ int main()
 	CHECK(Near(nearPoint.z / nearPoint.w, -1));
 	CHECK(Near(farPoint.z / farPoint.w, 1));
 
+	mat4 m = mat4::Translate(vec3(1, -2, 3)) * mat4::Rotate(33.0f, vec3(0, 1, 0)) * mat4::Scale(vec3(2, 3, 0.5f));
+	mat4 shouldBeIdentity = m * m.Inverse();
+	bool identityOk = true;
+	for (int i = 0; i < 16; i++)
+		identityOk = identityOk && Near(shouldBeIdentity.elements[i], (i % 5 == 0) ? 1.0f : 0.0f);
+	CHECK(identityOk);
+
+	mat4 tr = m.Transpose();
+	CHECK(Near(tr.elements[1 + 0 * 4], m.elements[0 + 1 * 4]) && Near(tr.elements[3 + 2 * 4], m.elements[2 + 3 * 4]));
+
 	if (failures == 0)
 		std::printf("All math tests passed.\n");
 	return failures == 0 ? 0 : 1;

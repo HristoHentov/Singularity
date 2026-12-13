@@ -1,4 +1,5 @@
 #include "Singularity.h"
+#include <algorithm>
 #include <cmath>
 
 namespace Singularity
@@ -10,7 +11,7 @@ namespace Singularity
 	{
 		_window = std::make_unique<Window>(options.width, options.height, options.windowTitle);
 		_camera = std::make_unique<Camera>(50.0f, _window->AspectRatio());
-		_shader = std::make_unique<Shader>(options.resourceDir + "shader");
+		_renderer = std::make_unique<Renderer>(options.resourceDir + "shader");
 		_texture = std::make_unique<Texture>(options.texturePath);
 		_mesh = std::make_unique<Mesh>(options.modelPath);
 		FrameModel();
@@ -60,9 +61,39 @@ namespace Singularity
 		}
 	}
 
+	void Singularity::HandleRenderInput(float deltaSeconds)
+	{
+		const Input& input = _window->GetInput();
+
+		if (input.WasKeyPressed(SDLK_1))
+			_settings.mode = ShadingMode::Wireframe;
+		if (input.WasKeyPressed(SDLK_2))
+			_settings.mode = ShadingMode::Flat;
+		if (input.WasKeyPressed(SDLK_3))
+			_settings.mode = ShadingMode::Smooth;
+		if (input.WasKeyPressed(SDLK_4))
+			_settings.mode = ShadingMode::Textured;
+		if (input.WasKeyPressed(SDLK_w))
+			_settings.wireframeOverlay = !_settings.wireframeOverlay;
+
+		const float degreesPerSecond = 90.0f;
+		DirectionalLight& light = _settings.light;
+		if (input.IsKeyDown(SDLK_LEFT))
+			light.azimuth -= degreesPerSecond * deltaSeconds;
+		if (input.IsKeyDown(SDLK_RIGHT))
+			light.azimuth += degreesPerSecond * deltaSeconds;
+		if (input.IsKeyDown(SDLK_UP))
+			light.elevation = std::min(89.0f, light.elevation + degreesPerSecond * deltaSeconds);
+		if (input.IsKeyDown(SDLK_DOWN))
+			light.elevation = std::max(-89.0f, light.elevation - degreesPerSecond * deltaSeconds);
+		if (input.WasKeyPressed(SDLK_LEFTBRACKET))
+			light.intensity = std::max(0.0f, light.intensity - 0.1f);
+		if (input.WasKeyPressed(SDLK_RIGHTBRACKET))
+			light.intensity = std::min(4.0f, light.intensity + 0.1f);
+	}
+
 	void Singularity::Update(float deltaSeconds)
 	{
-		(void)deltaSeconds;
 		const Input& input = _window->GetInput();
 		if (input.WasKeyPressed(SDLK_ESCAPE))
 			_window->Close();
@@ -70,13 +101,11 @@ namespace Singularity
 			_camera->SetAspectRatio(_window->AspectRatio());
 
 		HandleCameraInput();
+		HandleRenderInput(deltaSeconds);
 
-		_window->Clear(0.08f, 0.08f, 0.12f, 1.0f);
-
-		_shader->Bind();
-		_texture->Bind(0);
-		_shader->Update(_transform, *_camera);
-		_mesh->Draw();
+		const vec3& bg = _settings.backgroundColor;
+		_window->Clear(bg.x, bg.y, bg.z, 1.0f);
+		_renderer->Draw(*_mesh, *_texture, _transform, *_camera, _settings);
 
 		_window->Update();
 	}

@@ -30,7 +30,7 @@ namespace Singularity
 		Mesh(const std::string& modelPath);
 		Mesh(Vertex* vertices, unsigned int vertexCount, unsigned int * indicies, unsigned int indexCount);
 		virtual ~Mesh();
-		void Draw();
+		void Draw() const;
 
 		const vec3& GetBoundsMin() const { return _boundsMin; }
 		const vec3& GetBoundsMax() const { return _boundsMax; }

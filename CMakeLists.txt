@@ -45,6 +45,7 @@ set(APP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Singularity)
 
 add_library(SingularityMath STATIC
     ${APP_DIR}/src/Camera.cpp
+    ${APP_DIR}/src/Graphics/RenderSettings.cpp
     ${APP_DIR}/src/Maths/mat4.cpp
     ${APP_DIR}/src/Maths/vec2.cpp
     ${APP_DIR}/src/Maths/vec3.cpp
@@ -58,6 +59,7 @@ add_executable(Singularity
     ${APP_DIR}/src/Transform.cpp
     ${APP_DIR}/src/obj_loader.cpp
     ${APP_DIR}/src/Graphics/Mesh.cpp
+    ${APP_DIR}/src/Graphics/Renderer.cpp
     ${APP_DIR}/src/Graphics/Shader.cpp
     ${APP_DIR}/src/Graphics/Texture.cpp
     ${APP_DIR}/src/Graphics/Window.cpp

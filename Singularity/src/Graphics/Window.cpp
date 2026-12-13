@@ -11,6 +11,10 @@ namespace Singularity
 		if (SDL_Init(SDL_INIT_VIDEO) != 0)
 			throw std::runtime_error(std::string("Failed to initialize SDL: ") + SDL_GetError());
 
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
 		SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
 		SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
 		SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
@@ -33,6 +37,7 @@ namespace Singularity
 		GLenum status = glewInit();
 		if (status != GLEW_OK)
 			throw std::runtime_error("Failed to initialize GLEW");
+		glGetError();
 
 		SDL_GL_GetDrawableSize(_window, &_width, &_height);
 		glViewport(0, 0, _width, _height);
