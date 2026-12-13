@@ -17,7 +17,6 @@ namespace Singularity
 		ImGui::CreateContext();
 		ImGuiIO& io = ImGui::GetIO();
 		io.IniFilename = nullptr;
-		io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 		ImGui::StyleColorsDark();
 
 		ImGui_ImplSDL2_InitForOpenGL(window.Handle(), window.Context());
@@ -152,6 +151,6 @@ namespace Singularity
 
 	bool ControlPanel::WantsKeyboard() const
 	{
-		return ImGui::GetIO().WantCaptureKeyboard;
+		return ImGui::GetIO().WantTextInput;
 	}
 }
