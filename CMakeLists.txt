@@ -33,6 +33,7 @@ if(NOT TARGET GLEW::GLEW)
     message(STATUS "GLEW not found on the system, fetching it")
     set(glew-cmake_BUILD_SHARED OFF CACHE BOOL "" FORCE)
     set(ONLY_LIBS ON CACHE BOOL "" FORCE)
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
     FetchContent_Declare(glew
         GIT_REPOSITORY https://github.com/Perlmint/glew-cmake.git
         GIT_TAG glew-cmake-2.2.0
