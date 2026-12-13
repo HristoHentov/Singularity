@@ -31,6 +31,9 @@ namespace Singularity { namespace Maths {
 			static mat4 Rotate(float angle, const vec3& axis);
 			static mat4 Scale(const vec3& scale);
 
+			mat4 Transpose() const;
+			mat4 Inverse() const;
+
 		};
 
 

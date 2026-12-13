@@ -41,9 +41,28 @@ if(NOT TARGET GLEW::GLEW)
     add_library(GLEW::GLEW ALIAS libglew_static)
 endif()
 
+FetchContent_Declare(imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG v1.93.1
+    GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(imgui)
+
+add_library(imgui STATIC
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
+)
+target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+target_link_libraries(imgui PUBLIC SDL2::SDL2 OpenGL::GL)
+
 set(APP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Singularity)
 
 add_library(SingularityMath STATIC
+    ${APP_DIR}/src/Camera.cpp
+    ${APP_DIR}/src/Graphics/RenderSettings.cpp
     ${APP_DIR}/src/Maths/mat4.cpp
     ${APP_DIR}/src/Maths/vec2.cpp
     ${APP_DIR}/src/Maths/vec3.cpp
@@ -54,19 +73,20 @@ target_include_directories(SingularityMath PUBLIC ${APP_DIR}/src)
 add_executable(Singularity
     ${APP_DIR}/src/app/Main.cpp
     ${APP_DIR}/src/app/Singularity.cpp
-    ${APP_DIR}/src/Camera.cpp
     ${APP_DIR}/src/Transform.cpp
     ${APP_DIR}/src/obj_loader.cpp
     ${APP_DIR}/src/Graphics/Mesh.cpp
+    ${APP_DIR}/src/Graphics/Renderer.cpp
     ${APP_DIR}/src/Graphics/Shader.cpp
     ${APP_DIR}/src/Graphics/Texture.cpp
     ${APP_DIR}/src/Graphics/Window.cpp
     ${APP_DIR}/src/Graphics/stb_image.cpp
     ${APP_DIR}/src/Input/Input.cpp
+    ${APP_DIR}/src/UI/ControlPanel.cpp
 )
 
 target_include_directories(Singularity PRIVATE ${APP_DIR}/src)
-target_link_libraries(Singularity PRIVATE SingularityMath GLEW::GLEW OpenGL::GL)
+target_link_libraries(Singularity PRIVATE SingularityMath imgui GLEW::GLEW OpenGL::GL)
 
 if(TARGET SDL2::SDL2main)
     target_link_libraries(Singularity PRIVATE SDL2::SDL2main)
@@ -89,4 +109,8 @@ if(BUILD_TESTING)
     add_executable(MathTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/MathTests.cpp)
     target_link_libraries(MathTests PRIVATE SingularityMath)
     add_test(NAME MathTests COMMAND MathTests)
+
+    add_executable(CameraTests ${CMAKE_CURRENT_SOURCE_DIR}/tests/CameraTests.cpp)
+    target_link_libraries(CameraTests PRIVATE SingularityMath)
+    add_test(NAME CameraTests COMMAND CameraTests)
 endif()

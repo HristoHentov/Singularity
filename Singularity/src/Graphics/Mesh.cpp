@@ -3,6 +3,7 @@
 #include "../obj_loader.h"
 #include <iostream>
 #include <stdexcept>
+#include <algorithm>
 
 namespace Singularity
 {
@@ -42,7 +43,7 @@ namespace Singularity
 		glDeleteVertexArrays(1, &_vertexArrayObject);
 	}
 
-	void Mesh::Draw()
+	void Mesh::Draw() const
 	{
 		glBindVertexArray(_vertexArrayObject);
 
@@ -52,9 +53,28 @@ namespace Singularity
 		glBindVertexArray(0);
 	}
 
+	vec3 Mesh::GetCenter() const
+	{
+		return vec3(0.5f * (_boundsMin.x + _boundsMax.x), 0.5f * (_boundsMin.y + _boundsMax.y), 0.5f * (_boundsMin.z + _boundsMax.z));
+	}
+
+	float Mesh::GetRadius() const
+	{
+		return 0.5f * (_boundsMax - _boundsMin).Magnitude();
+	}
+
 	void Mesh::InitMesh(const IndexedModel& model)
 	{
+		_boundsMin = model.positions.empty() ? vec3() : model.positions[0];
+		_boundsMax = _boundsMin;
+		for (const vec3& p : model.positions)
+		{
+			_boundsMin = vec3(std::min(_boundsMin.x, p.x), std::min(_boundsMin.y, p.y), std::min(_boundsMin.z, p.z));
+			_boundsMax = vec3(std::max(_boundsMax.x, p.x), std::max(_boundsMax.y, p.y), std::max(_boundsMax.z, p.z));
+		}
+
 		_drawCount = model.indices.size();
+		_vertexCount = model.positions.size();
 
 		glGenVertexArrays(1, &_vertexArrayObject);
 		glBindVertexArray(_vertexArrayObject);

@@ -20,6 +20,7 @@ namespace Singularity
 		_mouseDeltaY = 0;
 		_wheelDelta = 0.0f;
 		_resized = false;
+		_droppedFile.clear();
 	}
 
 	void Input::HandleEvent(const SDL_Event& event)
@@ -53,6 +54,13 @@ namespace Singularity
 		}
 		case SDL_MOUSEWHEEL:
 			_wheelDelta += event.wheel.preciseY;
+			break;
+		case SDL_DROPFILE:
+			if (event.drop.file)
+			{
+				_droppedFile = event.drop.file;
+				SDL_free(event.drop.file);
+			}
 			break;
 		case SDL_WINDOWEVENT:
 			if (event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)

@@ -8,7 +8,8 @@ namespace Singularity
 	{
 	public:
 		Texture(const std::string& fileName);
-		void Bind(unsigned int unit);
+		void Bind(unsigned int unit) const;
+		bool IsLoaded() const { return _loaded; }
 
 		
 		virtual ~Texture();
@@ -18,6 +19,7 @@ namespace Singularity
 		void operator = (const Texture& other){}
 
 		GLuint _textureID;
+		bool _loaded = false;
 	};
 
 }

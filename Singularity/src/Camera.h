@@ -4,28 +4,44 @@
 namespace Singularity
 {
 	using namespace Maths;
+
 	class Camera
 	{
 	public:
-		Camera(const vec3& pos, float fov, float aspect, float near, float far);
+		Camera(float fovDegrees, float aspect);
 
-		void Update(const vec3& pos);
-		void SetAspectRatio(float aspect);
+		void Orbit(float deltaYaw, float deltaPitch);
+		void Pan(float deltaX, float deltaY, float viewportHeight);
+		void Zoom(float factor);
 
-		inline mat4 GetViewProjection() const
-		{
-			return _perspective * mat4::LookAt(_position, _position + _forward, _up);
-		}
+		void Frame(const vec3& center, float radius);
+		void Reset();
 
-		inline const vec3& GetPosition() const { return _position; }
+		void SetAspectRatio(float aspect) { _aspect = aspect; }
+
+		mat4 GetView() const;
+		mat4 GetProjection() const;
+		mat4 GetViewProjection() const { return GetProjection() * GetView(); }
+
+		vec3 GetPosition() const;
+		vec3 GetRight() const;
+		vec3 GetUp() const;
+		const vec3& GetTarget() const { return _target; }
+		float GetDistance() const { return _distance; }
+		float GetYaw() const { return _yaw; }
+		float GetPitch() const { return _pitch; }
 
 	private:
-		mat4 _perspective;
-		vec3 _position;
-		vec3 _forward; // defining the z axis
-		vec3 _up; // defining the y axis
 		float _fov;
-		float _near;
-		float _far;
+		float _aspect;
+
+		vec3 _target;
+		float _distance;
+		float _yaw;
+		float _pitch;
+
+		vec3 _homeTarget;
+		float _homeDistance;
+		float _sceneRadius;
 	};
 }

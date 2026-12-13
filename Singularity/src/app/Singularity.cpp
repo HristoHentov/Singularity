@@ -1,15 +1,118 @@
 #include "Singularity.h"
+#include <algorithm>
+#include <cctype>
+#include <cmath>
 
 namespace Singularity
 {
+	static const float kOrbitDegreesPerPixel = 0.4f;
+	static const float kZoomStepPerWheelNotch = 0.9f;
+
 	Singularity::Singularity(const ViewerOptions& options)
-		: _spinDegrees(0.0f)
 	{
 		_window = std::make_unique<Window>(options.width, options.height, options.windowTitle);
-		_camera = std::make_unique<Camera>(vec3(0.0f, 0.0f, -3.0f), 70.0f, _window->AspectRatio(), 0.01f, 1000.0f);
-		_shader = std::make_unique<Shader>(options.resourceDir + "shader");
+		_camera = std::make_unique<Camera>(50.0f, _window->AspectRatio());
+		_renderer = std::make_unique<Renderer>(options.resourceDir + "shader");
 		_texture = std::make_unique<Texture>(options.texturePath);
 		_mesh = std::make_unique<Mesh>(options.modelPath);
+		_panel = std::make_unique<ControlPanel>(*_window);
+
+		_scene.modelPath = options.modelPath;
+		_scene.texturePath = options.texturePath;
+		_scene.vertexCount = _mesh->GetVertexCount();
+		_scene.triangleCount = _mesh->GetTriangleCount();
+		FrameModel();
+	}
+
+	void Singularity::LoadModel(const std::string& path)
+	{
+		try
+		{
+			_mesh = std::make_unique<Mesh>(path);
+			_scene.modelPath = path;
+			_scene.vertexCount = _mesh->GetVertexCount();
+			_scene.triangleCount = _mesh->GetTriangleCount();
+			_scene.status = "Loaded " + path;
+			_scene.statusIsError = false;
+			FrameModel();
+		}
+		catch (const std::exception& e)
+		{
+			_scene.status = e.what();
+			_scene.statusIsError = true;
+		}
+	}
+
+	void Singularity::LoadTexture(const std::string& path)
+	{
+		auto texture = std::make_unique<Texture>(path);
+		if (!texture->IsLoaded())
+		{
+			_scene.status = "Could not load texture \"" + path + "\"";
+			_scene.statusIsError = true;
+			return;
+		}
+		_texture = std::move(texture);
+		_scene.texturePath = path;
+		_scene.status = "Loaded " + path;
+		_scene.statusIsError = false;
+		_settings.mode = ShadingMode::Textured;
+	}
+
+	void Singularity::HandleDroppedFile(const std::string& path)
+	{
+		std::string extension = path.substr(path.find_last_of('.') + 1);
+		std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+		if (extension == "obj")
+			LoadModel(path);
+		else
+			LoadTexture(path);
+	}
+
+	void Singularity::ApplyPanelActions(const PanelActions& actions)
+	{
+		if (actions.frameModel)
+			FrameModel();
+		if (actions.resetView)
+			_camera->Reset();
+		if (actions.loadModel)
+			LoadModel(actions.path);
+		if (actions.loadTexture)
+			LoadTexture(actions.path);
+	}
+
+	void Singularity::FrameModel()
+	{
+		_camera->Frame(_mesh->GetCenter(), _mesh->GetRadius());
+	}
+
+	void Singularity::HandleCameraInput()
+	{
+		const Input& input = _window->GetInput();
+		bool mouseFree = !_panel->WantsMouse();
+		bool keyboardFree = !_panel->WantsKeyboard();
+
+		bool shift = input.IsKeyDown(SDLK_LSHIFT) || input.IsKeyDown(SDLK_RSHIFT);
+		bool left = input.IsMouseDown(MouseButton::Left);
+		bool panning = input.IsMouseDown(MouseButton::Right) || input.IsMouseDown(MouseButton::Middle) || (left && shift);
+		float dx = (float)input.MouseDeltaX();
+		float dy = (float)input.MouseDeltaY();
+
+		if (!mouseFree)
+			left = panning = false;
+
+		if (panning)
+			_camera->Pan(dx, dy, (float)_window->PointHeight());
+		else if (left)
+			_camera->Orbit(-dx * kOrbitDegreesPerPixel, dy * kOrbitDegreesPerPixel);
+
+		if (mouseFree && input.WheelDelta() != 0.0f)
+			_camera->Zoom(std::pow(kZoomStepPerWheelNotch, input.WheelDelta()));
+
+		if (keyboardFree && input.WasKeyPressed(SDLK_f))
+			FrameModel();
+		if (keyboardFree && input.WasKeyPressed(SDLK_r))
+			_camera->Reset();
 	}
 
 	void Singularity::Run()
@@ -27,23 +130,62 @@ namespace Singularity
 		}
 	}
 
+	void Singularity::HandleRenderInput(float deltaSeconds)
+	{
+		const Input& input = _window->GetInput();
+		if (_panel->WantsKeyboard())
+			return;
+
+		if (input.WasKeyPressed(SDLK_h))
+			_panel->ToggleVisible();
+
+		if (input.WasKeyPressed(SDLK_1))
+			_settings.mode = ShadingMode::Wireframe;
+		if (input.WasKeyPressed(SDLK_2))
+			_settings.mode = ShadingMode::Flat;
+		if (input.WasKeyPressed(SDLK_3))
+			_settings.mode = ShadingMode::Smooth;
+		if (input.WasKeyPressed(SDLK_4))
+			_settings.mode = ShadingMode::Textured;
+		if (input.WasKeyPressed(SDLK_w))
+			_settings.wireframeOverlay = !_settings.wireframeOverlay;
+
+		const float degreesPerSecond = 90.0f;
+		DirectionalLight& light = _settings.light;
+		if (input.IsKeyDown(SDLK_LEFT))
+			light.azimuth -= degreesPerSecond * deltaSeconds;
+		if (input.IsKeyDown(SDLK_RIGHT))
+			light.azimuth += degreesPerSecond * deltaSeconds;
+		if (input.IsKeyDown(SDLK_UP))
+			light.elevation = std::min(89.0f, light.elevation + degreesPerSecond * deltaSeconds);
+		if (input.IsKeyDown(SDLK_DOWN))
+			light.elevation = std::max(-89.0f, light.elevation - degreesPerSecond * deltaSeconds);
+		if (input.WasKeyPressed(SDLK_LEFTBRACKET))
+			light.intensity = std::max(0.0f, light.intensity - 0.1f);
+		if (input.WasKeyPressed(SDLK_RIGHTBRACKET))
+			light.intensity = std::min(4.0f, light.intensity + 0.1f);
+	}
+
 	void Singularity::Update(float deltaSeconds)
 	{
 		const Input& input = _window->GetInput();
-		if (input.WasKeyPressed(SDLK_ESCAPE))
+		if (input.WasKeyPressed(SDLK_ESCAPE) && !_panel->WantsKeyboard())
 			_window->Close();
+		if (!input.DroppedFile().empty())
+			HandleDroppedFile(input.DroppedFile());
 		if (input.WasResized())
 			_camera->SetAspectRatio(_window->AspectRatio());
 
-		_spinDegrees += 30.0f * deltaSeconds;
-		_transform.GetRot().y = _spinDegrees;
+		HandleCameraInput();
+		HandleRenderInput(deltaSeconds);
 
-		_window->Clear(0.08f, 0.08f, 0.12f, 1.0f);
+		_panel->BeginFrame();
+		ApplyPanelActions(_panel->Draw(_settings, _scene));
 
-		_shader->Bind();
-		_texture->Bind(0);
-		_shader->Update(_transform, *_camera);
-		_mesh->Draw();
+		const vec3& bg = _settings.backgroundColor;
+		_window->Clear(bg.x, bg.y, bg.z, 1.0f);
+		_renderer->Draw(*_mesh, *_texture, _transform, *_camera, _settings);
+		_panel->Render();
 
 		_window->Update();
 	}
